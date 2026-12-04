@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/root/">
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+    <File Path="THIRD-PARTY-NOTICES.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Sdcb.SimdAnimeJaNai/Sdcb.SimdAnimeJaNai.csproj" />
+  </Folder>
+  <Folder Name="/examples/">
+    <Project Path="examples/SkiaSharp.Console/SkiaSharp.Console.csproj" />
+  </Folder>
+</Solution>

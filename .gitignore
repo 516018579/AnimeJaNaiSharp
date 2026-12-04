@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+*.user
+*.Backup.tmp
+
+# Local model weights (downloaded by scripts/download-model.sh)
+models/*.onnx
+models/*.pth
+models/*.zip
+*.f32
+*.npy
+
+# NuGet pack output
+build/nupkgs/

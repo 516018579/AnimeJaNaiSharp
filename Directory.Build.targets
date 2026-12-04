@@ -1,0 +1,21 @@
+<Project>
+  <!--
+    `dotnet pack -p:Version=` is a global property. It would otherwise:
+    1) flow into referenced project compiles, and
+    2) be returned by NuGet's _GetProjectVersion as the package dependency version
+       (that MSBuild call does not honor ProjectReference.GlobalPropertiesToRemove).
+  -->
+  <ItemGroup>
+    <ProjectReference Update="@(ProjectReference)">
+      <GlobalPropertiesToRemove>%(ProjectReference.GlobalPropertiesToRemove);Version;PackageVersion</GlobalPropertiesToRemove>
+    </ProjectReference>
+  </ItemGroup>
+
+  <Target Name="FixPackProjectReferenceVersions" AfterTargets="_GetProjectReferenceVersions">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Condition="'%(Filename)' == 'Sdcb.SimdAnimeJaNai'">
+        <ProjectVersion>$(SdcbSimdAnimeJaNaiVersion)</ProjectVersion>
+      </_ProjectReferencesWithVersions>
+    </ItemGroup>
+  </Target>
+</Project>
