@@ -30,12 +30,19 @@ jobs:
           VERSION: ${{ github.event.inputs.version || github.ref_name }}
         run: dotnet pack src/Simd.AnimeJaNaiSharp/Simd.AnimeJaNaiSharp.csproj -c Release -o artifacts -p:Version="${VERSION#v}"
 
-      - name: Push to NuGet.org
+      - name: Push package to NuGet.org
         run: |
           dotnet nuget push "artifacts/*.nupkg" \
             --api-key "${{ secrets.NUGET_API_KEY }}" \
             --source https://api.nuget.org/v3/index.json \
-            --skip-duplicate
+            --verbosity detailed
+
+      - name: Push symbols to NuGet.org
+        if: success()
+        run: |
+          dotnet nuget push "artifacts/*.snupkg" \
+            --api-key "${{ secrets.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json
           dotnet nuget push "artifacts/*.snupkg" \
             --api-key "${{ secrets.NUGET_API_KEY }}" \
             --source https://api.nuget.org/v3/index.json \
