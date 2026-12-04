@@ -38,17 +38,12 @@ jobs:
             --skip-duplicate
 
       - name: Push symbols to NuGet.org
+        continue-on-error: true
         run: |
-          for attempt in 1 2 3 4 5 6; do
-            if dotnet nuget push "artifacts/*.snupkg" \
-                 --api-key "${{ secrets.NUGET_API_KEY }}" \
-                 --source https://api.nuget.org/v3/index.json; then
-              exit 0
-            fi
-            echo "symbol push attempt $attempt failed (package may still be processing), retrying"
-            sleep 20
-          done
-          exit 1
+          dotnet nuget push "artifacts/*.snupkg" \
+            --api-key "${{ secrets.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
