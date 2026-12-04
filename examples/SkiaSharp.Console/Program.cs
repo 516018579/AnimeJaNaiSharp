@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-using Simd.AnimeJaNaiSharp;
+using AnimeJaNaiSharp;
 
 using SkiaSharp;
 

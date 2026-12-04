@@ -4,7 +4,7 @@ using System.Diagnostics;
 using Sdcb.SimdOnnx.Engine;
 using Sdcb.SimdOnnx.Onnx;
 
-namespace Simd.AnimeJaNaiSharp;
+namespace AnimeJaNaiSharp;
 
 /// <summary>
 /// 2x anime image super-resolution with the AnimeJaNai HD V3 Compact generator (a Real-ESRGAN

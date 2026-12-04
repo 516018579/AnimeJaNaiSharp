@@ -8,7 +8,7 @@
     <File Path="THIRD-PARTY-NOTICES.md" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/Simd.AnimeJaNaiSharp/Simd.AnimeJaNaiSharp.csproj" />
+    <Project Path="src/AnimeJaNaiSharp/AnimeJaNaiSharp.csproj" />
   </Folder>
   <Folder Name="/examples/">
     <Project Path="examples/SkiaSharp.Console/SkiaSharp.Console.csproj" />

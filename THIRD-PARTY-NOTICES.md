@@ -8,7 +8,7 @@ AnimeJaNai model files fetched by `scripts/download-model.sh`.
 
 - Copyright (c) sdcb and contributors.
 - License: MIT — https://github.com/sdcb/SimdOnnx/blob/main/LICENSE
-- Vendored under `external/SimdOnnx` and compiled into `Simd.AnimeJaNaiSharp.dll` as internal types via
+- Vendored under `external/SimdOnnx` and compiled into `AnimeJaNaiSharp.dll` as internal types via
   `Sdcb.SimdOnnx.Sources.props`.
 
 ## AnimeJaNai HD V3 models

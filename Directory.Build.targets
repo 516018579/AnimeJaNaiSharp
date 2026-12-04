@@ -13,8 +13,8 @@
 
   <Target Name="FixPackProjectReferenceVersions" AfterTargets="_GetProjectReferenceVersions">
     <ItemGroup>
-      <_ProjectReferencesWithVersions Condition="'%(Filename)' == 'Simd.AnimeJaNaiSharp'">
-        <ProjectVersion>$(SimdAnimeJaNaiSharpVersion)</ProjectVersion>
+      <_ProjectReferencesWithVersions Condition="'%(Filename)' == 'AnimeJaNaiSharp'">
+        <ProjectVersion>$(AnimeJaNaiSharpVersion)</ProjectVersion>
       </_ProjectReferencesWithVersions>
     </ItemGroup>
   </Target>

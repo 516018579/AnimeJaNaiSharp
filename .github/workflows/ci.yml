@@ -17,10 +17,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Build
-        run: dotnet build src/Simd.AnimeJaNaiSharp/Simd.AnimeJaNaiSharp.csproj -c Release
+        run: dotnet build src/AnimeJaNaiSharp/AnimeJaNaiSharp.csproj -c Release
 
       - name: Build example
         run: dotnet build examples/SkiaSharp.Console/SkiaSharp.Console.csproj -c Release
 
       - name: Pack
-        run: dotnet pack src/Simd.AnimeJaNaiSharp/Simd.AnimeJaNaiSharp.csproj -c Release -o artifacts
+        run: dotnet pack src/AnimeJaNaiSharp/AnimeJaNaiSharp.csproj -c Release -o artifacts

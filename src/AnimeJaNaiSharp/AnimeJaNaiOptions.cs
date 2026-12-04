@@ -1,4 +1,4 @@
-namespace Simd.AnimeJaNaiSharp;
+namespace AnimeJaNaiSharp;
 
 /// <summary>
 /// Options for <see cref="AnimeJaNaiUpscaler"/>. All members are safe to reuse across
