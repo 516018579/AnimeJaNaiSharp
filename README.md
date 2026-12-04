@@ -2,11 +2,30 @@
 
 用纯 C#（[SimdOnnx](https://github.com/sdcb/SimdOnnx) 引擎）在 .NET 10 上加载
 **2x-AnimeJaNai-HD-V3-Compact** 等 AnimeJaNai 2 倍动漫超分模型，对图片做超分辨率。
-没有 ONNX Runtime、没有 P/Invoke、没有原生依赖：单个托管的 `AnimeJaNaiSharp.dll`，
+没有 ONNX Runtime、没有 P/Invoke、没有原生依赖：单个托管的 `AnimeJaNaiSharp.Core.dll`，
 自带 SIMD 算子实现（x64 AVX-512/AVX2、arm64 NEON 等），也可 AOT 发布。
 
-参考了同作者的 [SimdPaddleOCR](https://github.com/sdcb/SimdPaddleOCR) / [APISRSharp](../APISRSharp) 的项目结构：
-引擎源码通过 `Sdcb.SimdOnnx.Sources.props` 以 **internal** 类型编进本程序集，对外只暴露超分 API。
+参考 [SimdPaddleOCR](https://github.com/sdcb/SimdPaddleOCR) / [APISRSharp](../APISRSharp) 的项目结构：
+引擎源码通过 `Sdcb.SimdOnnx.Sources.props` 以 **internal** 类型编进 `AnimeJaNaiSharp.Core`，对外只暴露超分 API；
+每个模型作为**独立的 NuGet 包**，把 `.onnx` 以 `EmbeddedResource` 编进各自的 DLL（与 SimdPaddleOCR 的模型包一致）。
+
+## NuGet 包
+
+| 包 | 内容 | 大小 |
+| --- | --- | ---: |
+| `AnimeJaNaiSharp.Core` | 引擎 + 像素管线（不含模型，net10.0） | 780 KB |
+| `AnimeJaNaiSharp.HDV3Compact` | `2x_AnimeJaNai_HD_V3_Compact`（默认推荐） | 2.4 MB |
+| `AnimeJaNaiSharp.HDV3UltraCompact` | `2x_AnimeJaNai_HD_V3_UltraCompact` | 1.2 MB |
+| `AnimeJaNaiSharp.HDV3SuperUltraCompact` | `2x_AnimeJaNai_HD_V3_SuperUltraCompact` | 185 KB |
+| `AnimeJaNaiSharp.HDV3Sharp1Compact` | `2x_AnimeJaNai_HD_V3Sharp1_Compact`（锐化变体） | 2.4 MB |
+| `AnimeJaNaiSharp.HDV3Sharp1UltraCompact` | `2x_AnimeJaNai_HD_V3Sharp1_UltraCompact` | 1.2 MB |
+| `AnimeJaNaiSharp.HDV3Sharp1SuperUltraCompact` | `2x_AnimeJaNai_HD_V3Sharp1_SuperUltraCompact` | 185 KB |
+| `AnimeJaNaiSharp.SDV1Beta34Compact` | `2x_AnimeJaNai_SD_V1beta34_Compact`（SD 片源优化） | 2.4 MB |
+
+```bash
+dotnet add package AnimeJaNaiSharp.Core
+dotnet add package AnimeJaNaiSharp.HDV3Compact
+```
 
 ## 可行性结论（已实测）
 
@@ -32,26 +51,13 @@ SimdOnnx 对这些算子全部支持（`Resize` 的 nearest/asymmetric 模式、
 
 ## 快速开始
 
-```bash
-# 1. 下载模型（约 24 MB，解压出 7 个 .onnx 到 models/）
-GH_PROXY=https://gh-proxy.com/ ./scripts/download-model.sh   # 网络可直连 GitHub 时去掉 GH_PROXY
-
-# 2. 构建
-dotnet build src/AnimeJaNaiSharp/AnimeJaNaiSharp.csproj -c Release
-
-# 3. 跑示例：输入 -> 2 倍超分 -> 输出 PNG
-dotnet run --project examples/SkiaSharp.Console -c Release -- \
-  models/2x_AnimeJaNai_HD_V3_Compact.onnx examples/Samples/input.png examples/Samples/output.png
-```
-
-> 仓库自带 `examples/Samples/input.png`（512×512 动漫截图裁切）与它的超分结果 `output.png`，可直接对比。
-
-## 库用法
+### NuGet 用法（模型已嵌入包内）
 
 ```csharp
 using AnimeJaNaiSharp;
+using AnimeJaNaiSharp.HDV3Compact;
 
-using AnimeJaNaiUpscaler upscaler = AnimeJaNaiUpscaler.Load("models/2x_AnimeJaNai_HD_V3_Compact.onnx");
+using var upscaler = AnimeJaNaiUpscaler.Load(HDV3CompactModel.OpenRead());
 
 // 输入为紧密排列的 BGR24 / RGB24 / BGRA32 / RGBA32 像素（也可指定行 stride）
 byte[] source = /* width * height * 3 */;
@@ -62,10 +68,41 @@ SuperResolutionResult result = upscaler.Upscale(source, width: 1280, height: 720
 File.WriteAllBytes("out.raw", result.Pixels);
 ```
 
+每个模型包的 `<模型名>Model.OpenRead()` 返回该包内嵌 ONNX 的只读 `Stream`，包本身不依赖 Core；
+也可以绕过模型包，直接从文件/内存/流加载：
+
+```csharp
+using var fromFile = AnimeJaNaiUpscaler.Load("models/2x_AnimeJaNai_HD_V3_Compact.onnx");
+using var fromMemory = AnimeJaNaiUpscaler.Load(File.ReadAllBytes("model.onnx"));
+using var fromStream = AnimeJaNaiUpscaler.Load(stream);
+```
+
+### 从源码构建示例
+
+```bash
+# 1. 下载模型（约 24 MB，解压出 7 个 .onnx 到 models/）
+GH_PROXY=https://gh-proxy.com/ ./scripts/download-model.sh   # 网络可直连 GitHub 时去掉 GH_PROXY
+
+# 2. 构建
+dotnet build AnimeJaNaiSharp.slnx -c Release
+
+# 3. 跑示例（默认使用内嵌的 HD V3 Compact 模型）
+dotnet run --project examples/SkiaSharp.Console -c Release -- \
+  examples/Samples/input.png examples/Samples/output.png
+
+#    也可指定磁盘上的模型或强制分块
+dotnet run --project examples/SkiaSharp.Console -c Release -- \
+  --model=models/2x_AnimeJaNai_HD_V3Sharp1_Compact.onnx --tile=256 input.png out.png
+```
+
+> 仓库自带 `examples/Samples/input.png`（512×512 动漫截图裁切）与它的超分结果 `output.png`，可直接对比。
+
+## API 说明
+
 - `ImagePixelFormat`：`Bgr24`（默认）/ `Rgb24` / `Bgra32` / `Rgba32`，输出与输入同格式；4 通道时 alpha 置 255。
 - `UpscaleNchw(ReadOnlySpan<float>, width, height)`：归一化 NCHW `[3,H,W]` 浮点输入，返回 `[3,2H,2W]` 的
   浮点结果，用于与 ONNX Runtime 做数值对拍或接入自有的浮点管线。
-- `AnimeJaNaiUpscaler.Load(Stream / ReadOnlyMemory<byte>)`、`LoadAsync(...)`：从内存/流加载。
+- `AnimeJaNaiUpscaler.Load(Stream / ReadOnlyMemory<byte>)`、`LoadAsync(string/Stream/Memory)`：从文件、内存或流加载。
 - 线程安全：并发调用 `Upscale` 会各自从会话池租用推理会话。
 - 任意尺寸（奇偶均可）输入都支持；分块时 tile 会向下取偶数、并保留 32 像素羽化重叠。
 
@@ -103,31 +140,34 @@ AnimeJaNaiOptions options = new()
 
 ```
 AnimeJaNaiSharp/
-├── src/AnimeJaNaiSharp/          # 类库（对外 API）
-│   ├── AnimeJaNaiUpscaler.cs         # Load / Upscale / UpscaleNchw / 分块融合
-│   ├── AnimeJaNaiEngine.cs           # SimdOnnx CpuModel/CpuSession 封装与校验
-│   ├── AnimeJaNaiOptions.cs          # 线程 / 分块 / 内存预算
-│   ├── ImagePixelFormat.cs           # 像素格式与缓冲区校验
-│   └── SuperResolutionResult.cs      # 结果（Pixels/Width/Height/Stride/Format/ToRgb24）
-├── examples/SkiaSharp.Console/       # 端到端示例（SkiaSharp 解码/编码 PNG）
-├── examples/Samples/                 # 示例输入与超分输出
-├── models/                           # 模型文件（下载脚本获取，见 models/README.md）
-├── external/SimdOnnx/                # 引擎源码（以 internal 方式编入）
-└── scripts/download-model.sh         # 从 GitHub Release 3.0.0 下载模型
+├── src/AnimeJaNaiSharp.Core/          # 核心包（引擎 + 对外 API）
+│   ├── AnimeJaNaiUpscaler.cs          # Load / Upscale / UpscaleNchw / 分块融合
+│   ├── AnimeJaNaiEngine.cs            # SimdOnnx CpuModel/CpuSession 封装与校验
+│   ├── AnimeJaNaiOptions.cs           # 线程 / 分块 / 内存预算
+│   ├── ImagePixelFormat.cs            # 像素格式与缓冲区校验
+│   └── SuperResolutionResult.cs       # 结果（Pixels/Width/Height/Stride/Format/ToRgb24）
+├── src/AnimeJaNaiSharp.HDV3Compact/   # 每模型一个包：内嵌 .onnx + XxxModel.OpenRead()
+├── src/AnimeJaNaiSharp.*/             # 其余 6 个模型包
+├── examples/SkiaSharp.Console/        # 端到端示例（默认用内嵌模型）
+├── examples/Samples/                  # 示例输入与超分输出
+├── models/                            # 源模型文件（下载脚本获取，见 models/README.md）
+├── external/SimdOnnx/                 # 引擎源码（以 internal 方式编入 Core）
+└── scripts/download-model.sh          # 从 GitHub Release 3.0.0 下载模型
 ```
 
 ## 可用的 AnimeJaNai 2x 模型
 
-同一份代码可直接加载本目录下的其它同族模型（均为 2x）：
+每个模型都来自 the-database 的 AnimeJaNai 项目，均为 2x，可单独安装：
 
-- `2x_AnimeJaNai_HD_V3_Compact.onnx` — 画质/速度平衡（默认推荐，2.4 MB）
-- `2x_AnimeJaNai_HD_V3_UltraCompact.onnx` — 更快、更轻（1.2 MB）
-- `2x_AnimeJaNai_HD_V3_SuperUltraCompact.onnx` — 最快（185 KB）
-- `2x_AnimeJaNai_HD_V3Sharp1_*.onnx` — 锐化更强的变体（可能产生振铃）
-- `2x_AnimeJaNai_SD_V1beta34_Compact.onnx` — 标准清晰度（SD）源优化
+- `2x_AnimeJaNai_HD_V3_Compact.onnx` — 画质/速度平衡（默认推荐，2.4 MB）→ `AnimeJaNaiSharp.HDV3Compact`
+- `2x_AnimeJaNai_HD_V3_UltraCompact.onnx` — 更快、更轻（1.2 MB）→ `AnimeJaNaiSharp.HDV3UltraCompact`
+- `2x_AnimeJaNai_HD_V3_SuperUltraCompact.onnx` — 最快（185 KB）→ `AnimeJaNaiSharp.HDV3SuperUltraCompact`
+- `2x_AnimeJaNai_HD_V3Sharp1_*.onnx` — 锐化更强的变体（可能产生振铃）→ `AnimeJaNaiSharp.HDV3Sharp1*`
+- `2x_AnimeJaNai_SD_V1beta34_Compact.onnx` — 标准清晰度（SD）源优化 → `AnimeJaNaiSharp.SDV1Beta34Compact`
 
 > 3.1 之后的 AnimeJaNai 模型改为 SPANF3 架构且多为 fp16；本库当前只支持 fp32 的 V3 系列。
 
 ## 许可证
 
-本类库代码：Apache-2.0。第三方组件与模型版权见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+类库代码：Apache-2.0。模型版权归 the-database，随包分发时保留署名；详见
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

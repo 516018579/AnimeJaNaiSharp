@@ -8,7 +8,14 @@
     <File Path="THIRD-PARTY-NOTICES.md" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/AnimeJaNaiSharp/AnimeJaNaiSharp.csproj" />
+    <Project Path="src/AnimeJaNaiSharp.Core/AnimeJaNaiSharp.Core.csproj" />
+    <Project Path="src/AnimeJaNaiSharp.HDV3Compact/AnimeJaNaiSharp.HDV3Compact.csproj" />
+    <Project Path="src/AnimeJaNaiSharp.HDV3UltraCompact/AnimeJaNaiSharp.HDV3UltraCompact.csproj" />
+    <Project Path="src/AnimeJaNaiSharp.HDV3SuperUltraCompact/AnimeJaNaiSharp.HDV3SuperUltraCompact.csproj" />
+    <Project Path="src/AnimeJaNaiSharp.HDV3Sharp1Compact/AnimeJaNaiSharp.HDV3Sharp1Compact.csproj" />
+    <Project Path="src/AnimeJaNaiSharp.HDV3Sharp1UltraCompact/AnimeJaNaiSharp.HDV3Sharp1UltraCompact.csproj" />
+    <Project Path="src/AnimeJaNaiSharp.HDV3Sharp1SuperUltraCompact/AnimeJaNaiSharp.HDV3Sharp1SuperUltraCompact.csproj" />
+    <Project Path="src/AnimeJaNaiSharp.SDV1Beta34Compact/AnimeJaNaiSharp.SDV1Beta34Compact.csproj" />
   </Folder>
   <Folder Name="/examples/">
     <Project Path="examples/SkiaSharp.Console/SkiaSharp.Console.csproj" />

@@ -22,15 +22,21 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Download models
+        run: ./scripts/download-model.sh
+
       - name: Build
-        run: dotnet build src/AnimeJaNaiSharp/AnimeJaNaiSharp.csproj -c Release
+        run: dotnet build AnimeJaNaiSharp.slnx -c Release
 
       - name: Pack
         env:
           VERSION: ${{ github.event.inputs.version || github.ref_name }}
-        run: dotnet pack src/AnimeJaNaiSharp/AnimeJaNaiSharp.csproj -c Release -o artifacts -p:Version="${VERSION#v}"
+        run: |
+          for csproj in src/*/*.csproj; do
+            dotnet pack "$csproj" -c Release -o artifacts -p:Version="${VERSION#v}"
+          done
 
-      - name: Push package to NuGet.org
+      - name: Push packages to NuGet.org
         run: |
           dotnet nuget push "artifacts/*.nupkg" \
             --api-key "${{ secrets.NUGET_API_KEY }}" \
@@ -49,4 +55,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nupkg
-          path: artifacts/*.nupkg
+          path: artifacts/*

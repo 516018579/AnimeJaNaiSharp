@@ -12,6 +12,7 @@
     <PackageReference Include="SkiaSharp" Version="3.119.0" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\AnimeJaNaiSharp\AnimeJaNaiSharp.csproj" />
+    <ProjectReference Include="..\..\src\AnimeJaNaiSharp.Core\AnimeJaNaiSharp.Core.csproj" />
+    <ProjectReference Include="..\..\src\AnimeJaNaiSharp.HDV3Compact\AnimeJaNaiSharp.HDV3Compact.csproj" />
   </ItemGroup>
 </Project>

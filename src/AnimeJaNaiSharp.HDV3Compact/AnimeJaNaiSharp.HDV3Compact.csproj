@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>AnimeJaNaiSharp.HDV3Compact</AssemblyName>
+    <RootNamespace>AnimeJaNaiSharp.HDV3Compact</RootNamespace>
+    <PackageId>AnimeJaNaiSharp.HDV3Compact</PackageId>
+    <Version>$(AnimeJaNaiSharpVersion)</Version>
+    <IsPackable>true</IsPackable>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Embedded 2x_AnimeJaNai_HD_V3_Compact.onnx (2.4 MB) for AnimeJaNaiSharp.Core: HD V3 Compact: balanced quality and speed (recommended default).</Description>
+    <PackageTags>Sdcb;AI;SuperResolution;AnimeJaNai;Anime;ONNX;Model</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The package only hands out the model Stream; inference lives in AnimeJaNaiSharp.Core. -->
+    <EmbeddedResource Include="..\..\models\2x_AnimeJaNai_HD_V3_Compact.onnx"
+                      LogicalName="AnimeJaNaiSharp.HDV3Compact.2x_AnimeJaNai_HD_V3_Compact.onnx"
+                      Link="2x_AnimeJaNai_HD_V3_Compact.onnx" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>

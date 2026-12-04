@@ -4,12 +4,12 @@
     `dotnet pack -p:Version=` must not flow into referenced projects; see Directory.Build.targets.
   -->
   <PropertyGroup>
-    <AnimeJaNaiSharpVersion Condition="'$(AnimeJaNaiSharpVersion)' == ''">1.0.0</AnimeJaNaiSharpVersion>
+    <AnimeJaNaiSharpVersion Condition="'$(AnimeJaNaiSharpVersion)' == ''">2.0.0</AnimeJaNaiSharpVersion>
   </PropertyGroup>
 
   <!--
     Inference engine: the SimdOnnx source, vendored at external/SimdOnnx, compiled into
-    AnimeJaNaiSharp with every engine type internal (no engine package to pin).
+    AnimeJaNaiSharp.Core with every engine type internal (no engine package to pin).
     Override SimdOnnxRoot to build against another checkout. Must be an absolute path or end with a
     directory separator (MSBuild treats trailing-backslash property values as folders).
   -->
@@ -24,19 +24,11 @@
     <RepositoryUrl>https://github.com/516018579/AnimeJaNaiSharp.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageTags>Sdcb;AI;SuperResolution;AnimeJaNai;Anime;ONNX</PackageTags>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PublishRepositoryType>git</PublishRepositoryType>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' or '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <IsPackable>false</IsPackable>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'AnimeJaNaiSharp'">
-    <Version>$(AnimeJaNaiSharpVersion)</Version>
-    <IsPackable>true</IsPackable>
-    <Description>Pure C# 2x anime image super-resolution (AnimeJaNai HD V3 Compact / Real-ESRGAN Compact family) inference. Loads the ONNX model with the pure managed SimdOnnx engine compiled in as internal source (no ONNX Runtime, no native binaries), accepts interleaved RGB24 / BGR24 / RGBA32 / BGRA32 pixels, tiles large images with feathered blending and returns the 2x upscaled image.</Description>
-    <PackageTags>Sdcb;AI;SuperResolution;AnimeJaNai;Anime;Real-ESRGAN;ONNX</PackageTags>
   </PropertyGroup>
 </Project>

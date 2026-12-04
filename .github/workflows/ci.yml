@@ -16,11 +16,21 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Build
-        run: dotnet build src/AnimeJaNaiSharp/AnimeJaNaiSharp.csproj -c Release
+      - name: Download models
+        run: ./scripts/download-model.sh
 
-      - name: Build example
-        run: dotnet build examples/SkiaSharp.Console/SkiaSharp.Console.csproj -c Release
+      - name: Build
+        run: dotnet build AnimeJaNaiSharp.slnx -c Release
 
       - name: Pack
-        run: dotnet pack src/AnimeJaNaiSharp/AnimeJaNaiSharp.csproj -c Release -o artifacts
+        run: |
+          for csproj in src/*/*.csproj; do
+            dotnet pack "$csproj" -c Release -o artifacts
+          done
+
+      - name: Verify embedded models
+        run: |
+          for nupkg in artifacts/*.nupkg; do
+            echo "== $nupkg"
+            unzip -l "$nupkg" | grep -E '\.onnx|lib/'
+          done

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>AnimeJaNaiSharp.SDV1Beta34Compact</AssemblyName>
+    <RootNamespace>AnimeJaNaiSharp.SDV1Beta34Compact</RootNamespace>
+    <PackageId>AnimeJaNaiSharp.SDV1Beta34Compact</PackageId>
+    <Version>$(AnimeJaNaiSharpVersion)</Version>
+    <IsPackable>true</IsPackable>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Embedded 2x_AnimeJaNai_SD_V1beta34_Compact.onnx (2.4 MB) for AnimeJaNaiSharp.Core: SD V1 beta34 Compact: tuned for low-resolution SD sources.</Description>
+    <PackageTags>Sdcb;AI;SuperResolution;AnimeJaNai;Anime;ONNX;Model</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The package only hands out the model Stream; inference lives in AnimeJaNaiSharp.Core. -->
+    <EmbeddedResource Include="..\..\models\2x_AnimeJaNai_SD_V1beta34_Compact.onnx"
+                      LogicalName="AnimeJaNaiSharp.SDV1Beta34Compact.2x_AnimeJaNai_SD_V1beta34_Compact.onnx"
+                      Link="2x_AnimeJaNai_SD_V1beta34_Compact.onnx" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>

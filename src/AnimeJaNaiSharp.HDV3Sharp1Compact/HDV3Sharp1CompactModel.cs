@@ -1,0 +1,19 @@
+using System;
+using System.IO;
+
+namespace AnimeJaNaiSharp.HDV3Sharp1Compact;
+
+/// <summary>
+/// The embedded <c>2x_AnimeJaNai_HD_V3Sharp1_Compact.onnx</c> model (2.4 MB), hD V3 Sharp1 Compact: sharpened variant of the Compact model.
+/// Load it with the <c>AnimeJaNaiSharp.Core</c> upscaler.
+/// </summary>
+public static class HDV3Sharp1CompactModel
+{
+    /// <summary>Manifest resource name of the embedded ONNX model.</summary>
+    public const string ResourceName = "AnimeJaNaiSharp.HDV3Sharp1Compact.2x_AnimeJaNai_HD_V3Sharp1_Compact.onnx";
+
+    /// <summary>Opens a forward-only stream over the embedded ONNX model.</summary>
+    public static Stream OpenRead()
+        => typeof(HDV3Sharp1CompactModel).Assembly.GetManifestResourceStream(ResourceName)
+           ?? throw new InvalidOperationException($"Embedded resource '{ResourceName}' was not found.");
+}

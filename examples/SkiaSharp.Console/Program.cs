@@ -2,26 +2,36 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 using AnimeJaNaiSharp;
+using AnimeJaNaiSharp.HDV3Compact;
 
 using SkiaSharp;
 
 // A tiny end-to-end demo: decode an image with SkiaSharp, run the AnimeJaNai 2x generator
 // through the pure managed SimdOnnx engine, and write the upscaled PNG back out.
 //
-//   dotnet run --project examples/SkiaSharp.Console -- [model.onnx] [input.png] [output.png] [--tile=N]
+// The default model is embedded in AnimeJaNaiSharp.HDV3Compact; pass --model=path.onnx to use a
+// file instead.
+//
+//   dotnet run --project examples/SkiaSharp.Console -- [input.png] [output.png] [--tile=N] [--model=path]
 
-string modelPath = args.Length > 0 ? args[0] : Path.Combine(FindRoot(), "models", "2x_AnimeJaNai_HD_V3_Compact.onnx");
-string inputPath = args.Length > 1 ? args[1] : Path.Combine(FindRoot(), "examples", "Samples", "input.png");
-string outputPath = args.Length > 2 ? args[2] : Path.Combine(FindRoot(), "examples", "Samples", "output.png");
+string? modelPath = null;
 int? tile = null;
+List<string> positional = [];
 foreach (string arg in args)
 {
     if (arg.StartsWith("--tile=", StringComparison.Ordinal))
         tile = int.Parse(arg["--tile=".Length..]);
+    else if (arg.StartsWith("--model=", StringComparison.Ordinal))
+        modelPath = arg["--model=".Length..];
+    else
+        positional.Add(arg);
 }
 
-if (!File.Exists(modelPath)) { Console.Error.WriteLine($"Model not found: {modelPath}"); return 1; }
+string inputPath = positional.Count > 0 ? positional[0] : Path.Combine(FindRoot(), "examples", "Samples", "input.png");
+string outputPath = positional.Count > 1 ? positional[1] : Path.Combine(FindRoot(), "examples", "Samples", "output.png");
+
 if (!File.Exists(inputPath)) { Console.Error.WriteLine($"Input image not found: {inputPath}"); return 1; }
+if (modelPath is not null && !File.Exists(modelPath)) { Console.Error.WriteLine($"Model not found: {modelPath}"); return 1; }
 
 using SKBitmap decoded = SKBitmap.Decode(inputPath);
 if (decoded is null) { Console.Error.WriteLine($"Could not decode image: {inputPath}"); return 1; }
@@ -32,8 +42,10 @@ byte[] source = rgba.Bytes;
 AnimeJaNaiOptions options = tile is int requestedTile
     ? new AnimeJaNaiOptions { TileSize = requestedTile, ForceTiling = true }
     : new();
-using AnimeJaNaiUpscaler upscaler = AnimeJaNaiUpscaler.Load(modelPath, options);
-Console.WriteLine($"Model:    {Path.GetFileName(modelPath)} ({new FileInfo(modelPath).Length:N0} bytes)");
+using AnimeJaNaiUpscaler upscaler = modelPath is not null
+    ? AnimeJaNaiUpscaler.Load(modelPath, options)
+    : AnimeJaNaiUpscaler.Load(HDV3CompactModel.OpenRead(), options);
+Console.WriteLine($"Model:    {(modelPath is null ? "embedded 2x_AnimeJaNai_HD_V3_Compact.onnx" : Path.GetFileName(modelPath))}");
 Console.WriteLine($"Threads:  {upscaler.EffectiveThreadCount}");
 Console.WriteLine($"Tiling:   {(tile is int t ? $"{t}px forced" : "auto")}");
 

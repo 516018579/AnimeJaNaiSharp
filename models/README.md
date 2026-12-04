@@ -9,6 +9,9 @@ GH_PROXY=https://gh-proxy.com/ ./scripts/download-model.sh
 脚本从 [the-database/mpv-AnimeJaNai](https://github.com/the-database/mpv-AnimeJaNai) 的
 release `3.0.0` 资产 `2x_AnimeJaNai_HD_V3_ModelsOnly.zip` 中解出全部 `*.onnx`。
 
+构建时每个模型会被相应 `src/AnimeJaNaiSharp.<模型名>/` 项目以 `EmbeddedResource` 嵌入该包的 DLL，
+所以这里的 `.onnx` 只是构建输入，不随仓库提交。
+
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
 | `2x_AnimeJaNai_HD_V3_Compact.onnx` | 2.4 MB | HD V3，画质/速度均衡（推荐） |
