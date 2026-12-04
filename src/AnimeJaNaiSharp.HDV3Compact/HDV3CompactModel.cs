@@ -1,10 +1,12 @@
 using System;
 using System.IO;
 
+using AnimeJaNaiSharp;
+
 namespace AnimeJaNaiSharp.HDV3Compact;
 
 /// <summary>
-/// The embedded <c>2x_AnimeJaNai_HD_V3_Compact.onnx</c> model (2.4 MB), hD V3 Compact: balanced quality and speed (recommended default).
+/// The embedded <c>2x_AnimeJaNai_HD_V3_Compact.onnx</c> model (2.4 MB), HD V3 Compact: balanced quality and speed (recommended default).
 /// Load it with the <c>AnimeJaNaiSharp.Core</c> upscaler.
 /// </summary>
 public static class HDV3CompactModel
@@ -16,4 +18,10 @@ public static class HDV3CompactModel
     public static Stream OpenRead()
         => typeof(HDV3CompactModel).Assembly.GetManifestResourceStream(ResourceName)
            ?? throw new InvalidOperationException($"Embedded resource '{ResourceName}' was not found.");
+
+    /// <summary>Creates an upscaler over the embedded model with default options.</summary>
+    public static AnimeJaNaiUpscaler Create() => AnimeJaNaiUpscaler.Load(OpenRead());
+
+    /// <summary>Creates an upscaler over the embedded model with the given options.</summary>
+    public static AnimeJaNaiUpscaler Create(AnimeJaNaiOptions options) => AnimeJaNaiUpscaler.Load(OpenRead(), options);
 }

@@ -2,11 +2,10 @@
 
 Embedded **2x_AnimeJaNai_HD_V3_SuperUltraCompact.onnx** (185 KB) — HD V3 SuperUltraCompact: fastest, with softer detail.
 
-This package only exposes the model as a `Stream`; inference lives in
-[AnimeJaNaiSharp.Core](https://www.nuget.org/packages/AnimeJaNaiSharp.Core).
+This package embeds the model and depends on
+[AnimeJaNaiSharp.Core](https://www.nuget.org/packages/AnimeJaNaiSharp.Core); installing it pulls Core in.
 
 ```bash
-dotnet add package AnimeJaNaiSharp.Core
 dotnet add package AnimeJaNaiSharp.HDV3SuperUltraCompact
 ```
 
@@ -14,7 +13,7 @@ dotnet add package AnimeJaNaiSharp.HDV3SuperUltraCompact
 using AnimeJaNaiSharp;
 using AnimeJaNaiSharp.HDV3SuperUltraCompact;
 
-using var upscaler = AnimeJaNaiUpscaler.Load(HDV3SuperUltraCompactModel.OpenRead());
+using var upscaler = HDV3SuperUltraCompactModel.Create();
 SuperResolutionResult result = upscaler.Upscale(rgb24, width, height);
 ```
 

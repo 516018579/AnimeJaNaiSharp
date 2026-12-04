@@ -14,7 +14,7 @@ pipeline only — **no model**. Pick one of the embedded model packages:
 | AnimeJaNaiSharp.SDV1Beta34Compact | `2x_AnimeJaNai_SD_V1beta34_Compact` | 2.4 MB |
 
 ```bash
-dotnet add package AnimeJaNaiSharp.Core
+# The model package depends on Core, so this installs both.
 dotnet add package AnimeJaNaiSharp.HDV3Compact
 ```
 

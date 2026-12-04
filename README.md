@@ -13,7 +13,7 @@
 
 | 包 | 内容 | 大小 |
 | --- | --- | ---: |
-| `AnimeJaNaiSharp.Core` | 引擎 + 像素管线（不含模型，net10.0） | 780 KB |
+| `AnimeJaNaiSharp.Core` | 引擎 + 像素管线（不含模型，net10.0） | 800 KB |
 | `AnimeJaNaiSharp.HDV3Compact` | `2x_AnimeJaNai_HD_V3_Compact`（默认推荐） | 2.4 MB |
 | `AnimeJaNaiSharp.HDV3UltraCompact` | `2x_AnimeJaNai_HD_V3_UltraCompact` | 1.2 MB |
 | `AnimeJaNaiSharp.HDV3SuperUltraCompact` | `2x_AnimeJaNai_HD_V3_SuperUltraCompact` | 185 KB |
@@ -23,7 +23,7 @@
 | `AnimeJaNaiSharp.SDV1Beta34Compact` | `2x_AnimeJaNai_SD_V1beta34_Compact`（SD 片源优化） | 2.4 MB |
 
 ```bash
-dotnet add package AnimeJaNaiSharp.Core
+# Core is pulled in automatically as a dependency of every model package.
 dotnet add package AnimeJaNaiSharp.HDV3Compact
 ```
 
@@ -57,7 +57,7 @@ SimdOnnx 对这些算子全部支持（`Resize` 的 nearest/asymmetric 模式、
 using AnimeJaNaiSharp;
 using AnimeJaNaiSharp.HDV3Compact;
 
-using var upscaler = AnimeJaNaiUpscaler.Load(HDV3CompactModel.OpenRead());
+using var upscaler = HDV3CompactModel.Create();
 
 // 输入为紧密排列的 BGR24 / RGB24 / BGRA32 / RGBA32 像素（也可指定行 stride）
 byte[] source = /* width * height * 3 */;
@@ -68,7 +68,8 @@ SuperResolutionResult result = upscaler.Upscale(source, width: 1280, height: 720
 File.WriteAllBytes("out.raw", result.Pixels);
 ```
 
-每个模型包的 `<模型名>Model.OpenRead()` 返回该包内嵌 ONNX 的只读 `Stream`，包本身不依赖 Core；
+每个模型包依赖 `AnimeJaNaiSharp.Core`，安装模型包会自动拉入 Core；`<模型名>Model.Create()` 直接返回
+已加载该内嵌模型的 `AnimeJaNaiUpscaler`，`OpenRead()` 则返回模型 `Stream`（供自定义容器或调试用）；
 也可以绕过模型包，直接从文件/内存/流加载：
 
 ```csharp
@@ -146,7 +147,7 @@ AnimeJaNaiSharp/
 │   ├── AnimeJaNaiOptions.cs           # 线程 / 分块 / 内存预算
 │   ├── ImagePixelFormat.cs            # 像素格式与缓冲区校验
 │   └── SuperResolutionResult.cs       # 结果（Pixels/Width/Height/Stride/Format/ToRgb24）
-├── src/AnimeJaNaiSharp.HDV3Compact/   # 每模型一个包：内嵌 .onnx + XxxModel.OpenRead()
+├── src/AnimeJaNaiSharp.HDV3Compact/   # 每模型一个包：内嵌 .onnx + XxxModel.Create()/OpenRead()
 ├── src/AnimeJaNaiSharp.*/             # 其余 6 个模型包
 ├── examples/SkiaSharp.Console/        # 端到端示例（默认用内嵌模型）
 ├── examples/Samples/                  # 示例输入与超分输出

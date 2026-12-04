@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>AnimeJaNaiSharp.HDV3Sharp1UltraCompact</AssemblyName>
     <RootNamespace>AnimeJaNaiSharp.HDV3Sharp1UltraCompact</RootNamespace>
     <PackageId>AnimeJaNaiSharp.HDV3Sharp1UltraCompact</PackageId>
@@ -13,7 +13,8 @@
     <PackageTags>Sdcb;AI;SuperResolution;AnimeJaNai;Anime;ONNX;Model</PackageTags>
   </PropertyGroup>
   <ItemGroup>
-    <!-- The package only hands out the model Stream; inference lives in AnimeJaNaiSharp.Core. -->
+    <!-- The model package depends on AnimeJaNaiSharp.Core (version = AnimeJaNaiSharpVersion). -->
+    <ProjectReference Include="..\AnimeJaNaiSharp.Core\AnimeJaNaiSharp.Core.csproj" />
     <EmbeddedResource Include="..\..\models\2x_AnimeJaNai_HD_V3Sharp1_UltraCompact.onnx"
                       LogicalName="AnimeJaNaiSharp.HDV3Sharp1UltraCompact.2x_AnimeJaNai_HD_V3Sharp1_UltraCompact.onnx"
                       Link="2x_AnimeJaNai_HD_V3Sharp1_UltraCompact.onnx" />

@@ -44,7 +44,7 @@ AnimeJaNaiOptions options = tile is int requestedTile
     : new();
 using AnimeJaNaiUpscaler upscaler = modelPath is not null
     ? AnimeJaNaiUpscaler.Load(modelPath, options)
-    : AnimeJaNaiUpscaler.Load(HDV3CompactModel.OpenRead(), options);
+    : HDV3CompactModel.Create(options);
 Console.WriteLine($"Model:    {(modelPath is null ? "embedded 2x_AnimeJaNai_HD_V3_Compact.onnx" : Path.GetFileName(modelPath))}");
 Console.WriteLine($"Threads:  {upscaler.EffectiveThreadCount}");
 Console.WriteLine($"Tiling:   {(tile is int t ? $"{t}px forced" : "auto")}");
