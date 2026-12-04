@@ -12,10 +12,11 @@ using SkiaSharp;
 // The default model is embedded in AnimeJaNaiSharp.HDV3Compact; pass --model=path.onnx to use a
 // file instead.
 //
-//   dotnet run --project examples/SkiaSharp.Console -- [input.png] [output.png] [--tile=N] [--model=path]
+//   dotnet run --project examples/SkiaSharp.Console -- [input.png] [output.png] [--tile=N] [--model=path] [--backend=auto|cpu|vulkan|metal]
 
 string? modelPath = null;
 int? tile = null;
+AnimeJaNaiBackend backend = AnimeJaNaiBackend.Auto;
 List<string> positional = [];
 foreach (string arg in args)
 {
@@ -23,6 +24,8 @@ foreach (string arg in args)
         tile = int.Parse(arg["--tile=".Length..]);
     else if (arg.StartsWith("--model=", StringComparison.Ordinal))
         modelPath = arg["--model=".Length..];
+    else if (arg.StartsWith("--backend=", StringComparison.Ordinal))
+        backend = Enum.Parse<AnimeJaNaiBackend>(arg["--backend=".Length..], ignoreCase: true);
     else
         positional.Add(arg);
 }
@@ -39,13 +42,14 @@ using SKBitmap rgba = decoded.Copy(SKColorType.Rgba8888);
 int width = rgba.Width, height = rgba.Height;
 byte[] source = rgba.Bytes;
 
-AnimeJaNaiOptions options = tile is int requestedTile
-    ? new AnimeJaNaiOptions { TileSize = requestedTile, ForceTiling = true }
-    : new();
+AnimeJaNaiOptions options = new() { Backend = backend };
+if (tile is int requestedTile) options = options with { TileSize = requestedTile, ForceTiling = true };
 using AnimeJaNaiUpscaler upscaler = modelPath is not null
     ? AnimeJaNaiUpscaler.Load(modelPath, options)
     : HDV3CompactModel.Create(options);
 Console.WriteLine($"Model:    {(modelPath is null ? "embedded 2x_AnimeJaNai_HD_V3_Compact.onnx" : Path.GetFileName(modelPath))}");
+Console.WriteLine($"Backend:  {upscaler.Backend}{(upscaler.DeviceName is null ? "" : $" ({upscaler.DeviceName})")}");
+if (upscaler.BackendFallbackReason is not null) Console.WriteLine($"Fallback: {upscaler.BackendFallbackReason}");
 Console.WriteLine($"Threads:  {upscaler.EffectiveThreadCount}");
 Console.WriteLine($"Tiling:   {(tile is int t ? $"{t}px forced" : "auto")}");
 

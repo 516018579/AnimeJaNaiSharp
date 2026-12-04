@@ -2,8 +2,8 @@
 
 用纯 C#（[SimdOnnx](https://github.com/sdcb/SimdOnnx) 引擎）在 .NET 10 上加载
 **2x-AnimeJaNai-HD-V3-Compact** 等 AnimeJaNai 2 倍动漫超分模型，对图片做超分辨率。
-没有 ONNX Runtime、没有 P/Invoke、没有原生依赖：单个托管的 `AnimeJaNaiSharp.Core.dll`，
-自带 SIMD 算子实现（x64 AVX-512/AVX2、arm64 NEON 等），也可 AOT 发布。
+没有 ONNX Runtime、没有随包分发的原生库：CPU 路径是纯托管 SIMD（x64 AVX-512/AVX2、arm64 NEON 等，可 AOT）；
+GPU 路径复用 SimdOnnx 的 Vulkan / Metal 后端，只 P/Invoke 操作系统自带的图形 API，shader 预编译在 DLL 里。
 
 项目结构参考 [SimdPaddleOCR](https://github.com/sdcb/SimdPaddleOCR)：
 引擎源码通过 `Sdcb.SimdOnnx.Sources.props` 以 **internal** 类型编进 `AnimeJaNaiSharp.Core`，对外只暴露超分 API；
@@ -48,6 +48,37 @@ SimdOnnx 对这些算子全部支持（`Resize` 的 nearest/asymmetric 模式、
 
 与 ONNX Runtime CPU 的数值对比（同一输入）：最大绝对误差 `1.55e-6`、平均 `4.5e-8`，
 即输出逐像素一致（8 bit 下完全无差异）。
+
+### GPU 加速（Metal / Vulkan）
+
+`AnimeJaNaiOptions.Backend` 选择后端，默认 `Auto`：Apple Silicon 走 **Metal**；其他平台若有
+支持 fp16 矩阵核（或 subgroup 宽度 ≥ 64）的 Vulkan 设备则走 **Vulkan**；否则回退 CPU
+（与 SimdPaddleOCR 的 `Auto` 策略一致）。也可显式指定 `Cpu` / `Vulkan` / `Metal`。
+
+GPU 路径与 CPU 共用同一套分块、像素格式与 API，数值上是 fp16 存储/计算，与 CPU 的差异为
+**最大 1-2/255（8 bit 下最多 1 个色阶）**，肉眼不可见。Apple M4（Metal）实测：
+
+| 输入 | CPU（10 线程） | Metal | 加速比 |
+| --- | ---: | ---: | ---: |
+| 64×64 | 11 ms | 5 ms | 2.2× |
+| 301×199 | 151 ms | 66 ms | 2.3× |
+| 512×512 | 489 ms | 285 ms | 1.7× |
+| 600×500（256 分块） | 620 ms | 323 ms | 1.9× |
+| 1200×1012（整幅，`MaxArenaBytes=1 GiB`） | 3352 ms | 1314 ms | 2.6× |
+| 1200×1012（512 分块） | 3352 ms | 2588 ms | 1.3× |
+
+GPU 的显存预算是另一套账：每个形状的会话会在显存里常驻权重/中间结果，`MaxArenaBytes`
+仍是「整幅还是分块」的阈值（默认 512 MiB，GPU 上可调到 1 GiB 让 1200×1012 这类图片整幅推理）。
+Vulkan 后端在 Windows/Linux/Android 上与 SimdOnnx 一致，本仓库只在 macOS/Metal 上实测过，
+其他 GPU 请先用 `Backend = AnimeJaNaiBackend.Vulkan` 做数值与速度验证。
+
+```csharp
+using var upscaler = HDV3CompactModel.Create(new AnimeJaNaiOptions
+{
+    Backend = AnimeJaNaiBackend.Auto,   // 或 Cpu / Vulkan / Metal
+});
+Console.WriteLine($"{upscaler.Backend} {upscaler.DeviceName}");
+```
 
 ## 快速开始
 
@@ -94,6 +125,9 @@ dotnet run --project examples/SkiaSharp.Console -c Release -- \
 #    也可指定磁盘上的模型或强制分块
 dotnet run --project examples/SkiaSharp.Console -c Release -- \
   --model=models/2x_AnimeJaNai_HD_V3Sharp1_Compact.onnx --tile=256 input.png out.png
+
+#    指定后端（默认 auto）
+dotnet run --project examples/SkiaSharp.Console -c Release -- --backend=cpu input.png out_cpu.png
 ```
 
 > 仓库自带 `examples/Samples/input.png`（512×512 动漫截图裁切）与它的超分结果 `output.png`，可直接对比。
@@ -104,7 +138,8 @@ dotnet run --project examples/SkiaSharp.Console -c Release -- \
 - `UpscaleNchw(ReadOnlySpan<float>, width, height)`：归一化 NCHW `[3,H,W]` 浮点输入，返回 `[3,2H,2W]` 的
   浮点结果，用于与 ONNX Runtime 做数值对拍或接入自有的浮点管线。
 - `AnimeJaNaiUpscaler.Load(Stream / ReadOnlyMemory<byte>)`、`LoadAsync(string/Stream/Memory)`：从文件、内存或流加载。
-- 线程安全：并发调用 `Upscale` 会各自从会话池租用推理会话。
+- 线程安全：并发调用 `Upscale` 会各自从会话池租用推理会话（GPU 后端按源尺寸缓存会话，最多 8 个形状）。
+- `Backend` / `DeviceName` / `BackendFallbackReason` 属性可查询实际使用的后端与回退原因。
 - 任意尺寸（奇偶均可）输入都支持；分块时 tile 会向下取偶数、并保留 32 像素羽化重叠。
 
 ### 选项
@@ -117,6 +152,7 @@ AnimeJaNaiOptions options = new()
     TileOverlap = 32,             // 分块重叠，越大接缝越少，默认 32
     MaxArenaBytes = 512L << 20,   // 单次整幅推理的最大 arena，超出自动分块
     ForceTiling = false,          // true = 一律分块，峰值内存与图片大小无关
+    Backend = AnimeJaNaiBackend.Auto, // Auto / Cpu / Vulkan / Metal
 };
 ```
 
@@ -143,8 +179,10 @@ AnimeJaNaiOptions options = new()
 AnimeJaNaiSharp/
 ├── src/AnimeJaNaiSharp.Core/          # 核心包（引擎 + 对外 API）
 │   ├── AnimeJaNaiUpscaler.cs          # Load / Upscale / UpscaleNchw / 分块融合
-│   ├── AnimeJaNaiEngine.cs            # SimdOnnx CpuModel/CpuSession 封装与校验
-│   ├── AnimeJaNaiOptions.cs           # 线程 / 分块 / 内存预算
+│   ├── AnimeJaNaiEngine.cs            # 后端选择（CPU/Metal/Vulkan）、会话池与分块决策
+│   ├── EngineSession.cs               # CPU / Vulkan / Metal 会话的统一封装
+│   ├── AnimeJaNaiBackend.cs           # Auto / Cpu / Vulkan / Metal
+│   ├── AnimeJaNaiOptions.cs           # 后端 / 线程 / 分块 / 内存预算
 │   ├── ImagePixelFormat.cs            # 像素格式与缓冲区校验
 │   └── SuperResolutionResult.cs       # 结果（Pixels/Width/Height/Stride/Format/ToRgb24）
 ├── src/AnimeJaNaiSharp.HDV3Compact/   # 每模型一个包：内嵌 .onnx + XxxModel.Create()/OpenRead()

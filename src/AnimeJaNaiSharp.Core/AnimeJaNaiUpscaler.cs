@@ -35,7 +35,7 @@ public sealed class AnimeJaNaiUpscaler : IDisposable
     {
         _options = options;
         AnimeJaNaiEngine.Validate(onnx);
-        _engine = new AnimeJaNaiEngine(onnx, options.ThreadCount);
+        _engine = new AnimeJaNaiEngine(onnx, options.ThreadCount, options.Backend);
         EffectiveThreadCount = options.ThreadCount <= 0 ? Environment.ProcessorCount : options.ThreadCount;
     }
 
@@ -76,6 +76,15 @@ public sealed class AnimeJaNaiUpscaler : IDisposable
 
     /// <summary>Thread budget one inference run uses (the process default when the option was 0).</summary>
     public int EffectiveThreadCount { get; }
+
+    /// <summary>The backend the upscaler was actually loaded on (never <see cref="AnimeJaNaiBackend.Auto"/>).</summary>
+    public AnimeJaNaiBackend Backend => _engine.Backend;
+
+    /// <summary>Driver-reported GPU name, or <c>null</c> on the CPU backend.</summary>
+    public string? DeviceName => _engine.DeviceName;
+
+    /// <summary>Why <see cref="AnimeJaNaiBackend.Auto"/> stayed on the CPU, or <c>null</c>.</summary>
+    public string? BackendFallbackReason => _engine.FallbackReason;
 
     /// <summary>
     /// Arena bytes a single full-image pass of the given source size needs, or
@@ -129,16 +138,16 @@ public sealed class AnimeJaNaiUpscaler : IDisposable
         if (nchw.Length < 3L * width * height)
             throw new ArgumentException($"The input buffer must hold 3 x {width} x {height} floats.", nameof(nchw));
 
-        CpuSession session = _engine.RentSession();
+        IEngineSession session = _engine.RentSession(height, width);
         try
         {
-            Span<float> input = _engine.Prepare(session, height, width);
+            Span<float> input = session.Input;
             int plane = width * height;
             for (int c = 0; c < 3; c++)
                 for (int i = 0, p = c * plane; i < plane; i++, p++)
                     input[i * 3 + c] = nchw[p];
 
-            ReadOnlySpan<float> output = _engine.Run(session);
+            ReadOnlySpan<float> output = session.Run();
             int pixels = width * height * ScaleFactor * ScaleFactor;
             if (output.Length != pixels * 3)
                 throw new InvalidOperationException($"The model returned {output.Length} floats, expected {pixels * 3}.");
@@ -160,12 +169,12 @@ public sealed class AnimeJaNaiUpscaler : IDisposable
     private void RunWholeImage(ReadOnlySpan<byte> pixels, int width, int height, int stride,
         ImagePixelFormat format, byte[] output)
     {
-        CpuSession session = _engine.RentSession();
+        IEngineSession session = _engine.RentSession(height, width);
         try
         {
-            Span<float> input = _engine.Prepare(session, height, width);
+            Span<float> input = session.Input;
             FillInput(input, pixels, width, height, stride, format, 0, 0, width, height);
-            ReadOnlySpan<float> result = _engine.Run(session);
+            ReadOnlySpan<float> result = session.Run();
             int expected = width * ScaleFactor * height * ScaleFactor * 3;
             if (result.Length != expected)
                 throw new InvalidDataException(
@@ -218,12 +227,12 @@ public sealed class AnimeJaNaiUpscaler : IDisposable
                 {
                     int x0 = xs[col];
                     int tw = tileWidths[col];
-                    CpuSession session = _engine.RentSession();
+                    IEngineSession session = _engine.RentSession(th, tw);
                     try
                     {
-                        Span<float> input = _engine.Prepare(session, th, tw);
+                        Span<float> input = session.Input;
                         FillInput(input, pixels, width, height, stride, format, x0, y0, tw, th);
-                        ReadOnlySpan<float> result = _engine.Run(session);
+                        ReadOnlySpan<float> result = session.Run();
                         int expected = tw * ScaleFactor * th * ScaleFactor * 3;
                         if (result.Length != expected)
                             throw new InvalidDataException(

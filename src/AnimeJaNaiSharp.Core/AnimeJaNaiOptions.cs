@@ -7,6 +7,15 @@ namespace AnimeJaNaiSharp;
 public sealed record AnimeJaNaiOptions
 {
     /// <summary>
+    /// Device family that runs the model. <see cref="AnimeJaNaiBackend.Auto"/> (default) uses
+    /// <see cref="AnimeJaNaiBackend.Metal"/> on Apple Silicon and
+    /// <see cref="AnimeJaNaiBackend.Vulkan"/> on GPUs with fp16 matrix cores, falling back to the
+    /// vectorized CPU engine elsewhere; <see cref="AnimeJaNaiBackend.Vulkan"/> or
+    /// <see cref="AnimeJaNaiBackend.Metal"/> request one backend explicitly.
+    /// </summary>
+    public AnimeJaNaiBackend Backend { get; init; } = AnimeJaNaiBackend.Auto;
+
+    /// <summary>
     /// Intra-op thread budget of one inference run. <c>0</c> (default) lets the engine use the
     /// process default (one worker per core). Concurrency across <c>Upscale</c> calls is independent
     /// of this value: every concurrent call runs with its own session.

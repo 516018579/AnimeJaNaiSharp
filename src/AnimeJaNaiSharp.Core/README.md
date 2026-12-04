@@ -29,10 +29,19 @@ SuperResolutionResult result = upscaler.Upscale(rgb24, width, height);
 // using var upscaler = AnimeJaNaiUpscaler.Load("2x_AnimeJaNai_HD_V3_Compact.onnx");
 ```
 
-The engine is the pure managed SimdOnnx interpreter compiled in as internal source — no ONNX Runtime,
-no native binaries. Inputs may be interleaved `Rgb24`, `Bgr24`, `Rgba32` or `Bgra32` pixels (with an
-optional stride), or planar `float` NCHW; large images are tiled with feathered blending and the 2x
-result is returned as tightly packed pixels.
+The engine is the SimdOnnx interpreter compiled in as internal source — no ONNX Runtime, no bundled
+native binaries. It runs on the vectorized CPU engine by default and can use the SimdOnnx GPU backends
+(**Metal** on Apple Silicon, **Vulkan** on Windows/Linux/Android with a capable GPU); `Auto` picks the
+fastest usable one and falls back to the CPU. Inputs may be interleaved `Rgb24`, `Bgr24`, `Rgba32` or
+`Bgra32` pixels (with an optional stride), or planar `float` NCHW; large images are tiled with
+feathered blending and the 2x result is returned as tightly packed pixels.
+
+```csharp
+using var upscaler = AnimeJaNaiUpscaler.Load(HDV3CompactModel.OpenRead(), new AnimeJaNaiOptions
+{
+    Backend = AnimeJaNaiBackend.Auto, // Cpu / Vulkan / Metal
+});
+```
 
 Target framework: `net10.0`.
 
