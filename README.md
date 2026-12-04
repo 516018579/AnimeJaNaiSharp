@@ -5,7 +5,7 @@
 没有 ONNX Runtime、没有 P/Invoke、没有原生依赖：单个托管的 `AnimeJaNaiSharp.Core.dll`，
 自带 SIMD 算子实现（x64 AVX-512/AVX2、arm64 NEON 等），也可 AOT 发布。
 
-参考 [SimdPaddleOCR](https://github.com/sdcb/SimdPaddleOCR) / [APISRSharp](../APISRSharp) 的项目结构：
+项目结构参考 [SimdPaddleOCR](https://github.com/sdcb/SimdPaddleOCR)：
 引擎源码通过 `Sdcb.SimdOnnx.Sources.props` 以 **internal** 类型编进 `AnimeJaNaiSharp.Core`，对外只暴露超分 API；
 每个模型作为**独立的 NuGet 包**，把 `.onnx` 以 `EmbeddedResource` 编进各自的 DLL（与 SimdPaddleOCR 的模型包一致）。
 
@@ -125,7 +125,7 @@ AnimeJaNaiOptions options = new()
 
 ### 分块质量
 
-分块采用与 APISRSharp 相同的带羽化权重（线性 ramp）的浮点累加融合。在随机噪声上实测接缝误差：
+分块采用带羽化权重（线性 ramp）的浮点累加融合。在随机噪声上实测接缝误差：
 
 | TileOverlap | 最大误差 | 平均误差 |
 | --- | --- | --- |
