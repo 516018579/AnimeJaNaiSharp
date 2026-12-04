@@ -1,6 +1,6 @@
 using System.Buffers;
 
-namespace Sdcb.SimdAnimeJaNai;
+namespace Simd.AnimeJaNaiSharp;
 
 /// <summary>
 /// One <see cref="AnimeJaNaiEngine"/> session: the compiled model, a small session pool and the

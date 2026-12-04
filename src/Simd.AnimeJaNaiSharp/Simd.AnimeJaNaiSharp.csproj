@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <AssemblyName>Sdcb.SimdAnimeJaNai</AssemblyName>
-    <RootNamespace>Sdcb.SimdAnimeJaNai</RootNamespace>
+    <AssemblyName>Simd.AnimeJaNaiSharp</AssemblyName>
+    <RootNamespace>Simd.AnimeJaNaiSharp</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
@@ -22,6 +22,6 @@
   <!-- the engine, compiled in as internal types -->
   <Import Project="$(SimdOnnxRoot)src\Sdcb.SimdOnnx\Sdcb.SimdOnnx.Sources.props" />
   <ItemGroup>
-    <Using Include="Sdcb.SimdAnimeJaNai" />
+    <Using Include="Simd.AnimeJaNaiSharp" />
   </ItemGroup>
 </Project>

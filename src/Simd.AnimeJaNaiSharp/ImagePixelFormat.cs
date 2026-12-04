@@ -1,4 +1,4 @@
-namespace Sdcb.SimdAnimeJaNai;
+namespace Simd.AnimeJaNaiSharp;
 
 /// <summary>
 /// Interleaved pixel layout of the source image passed to <see cref="AnimeJaNaiUpscaler.Upscale"/>.

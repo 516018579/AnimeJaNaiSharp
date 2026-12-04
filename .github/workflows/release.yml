@@ -23,12 +23,12 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Build
-        run: dotnet build src/Sdcb.SimdAnimeJaNai/Sdcb.SimdAnimeJaNai.csproj -c Release
+        run: dotnet build src/Simd.AnimeJaNaiSharp/Simd.AnimeJaNaiSharp.csproj -c Release
 
       - name: Pack
         env:
           VERSION: ${{ github.event.inputs.version || github.ref_name }}
-        run: dotnet pack src/Sdcb.SimdAnimeJaNai/Sdcb.SimdAnimeJaNai.csproj -c Release -o artifacts -p:Version="${VERSION#v}"
+        run: dotnet pack src/Simd.AnimeJaNaiSharp/Simd.AnimeJaNaiSharp.csproj -c Release -o artifacts -p:Version="${VERSION#v}"
 
       - name: Push to NuGet.org
         run: |

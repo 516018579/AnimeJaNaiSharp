@@ -2,7 +2,7 @@
 
 用纯 C#（[SimdOnnx](https://github.com/sdcb/SimdOnnx) 引擎）在 .NET 10 上加载
 **2x-AnimeJaNai-HD-V3-Compact** 等 AnimeJaNai 2 倍动漫超分模型，对图片做超分辨率。
-没有 ONNX Runtime、没有 P/Invoke、没有原生依赖：单个托管的 `Sdcb.SimdAnimeJaNai.dll`，
+没有 ONNX Runtime、没有 P/Invoke、没有原生依赖：单个托管的 `Simd.AnimeJaNaiSharp.dll`，
 自带 SIMD 算子实现（x64 AVX-512/AVX2、arm64 NEON 等），也可 AOT 发布。
 
 参考了同作者的 [SimdPaddleOCR](https://github.com/sdcb/SimdPaddleOCR) / [APISRSharp](../APISRSharp) 的项目结构：
@@ -37,7 +37,7 @@ SimdOnnx 对这些算子全部支持（`Resize` 的 nearest/asymmetric 模式、
 GH_PROXY=https://gh-proxy.com/ ./scripts/download-model.sh   # 网络可直连 GitHub 时去掉 GH_PROXY
 
 # 2. 构建
-dotnet build src/Sdcb.SimdAnimeJaNai/Sdcb.SimdAnimeJaNai.csproj -c Release
+dotnet build src/Simd.AnimeJaNaiSharp/Simd.AnimeJaNaiSharp.csproj -c Release
 
 # 3. 跑示例：输入 -> 2 倍超分 -> 输出 PNG
 dotnet run --project examples/SkiaSharp.Console -c Release -- \
@@ -49,7 +49,7 @@ dotnet run --project examples/SkiaSharp.Console -c Release -- \
 ## 库用法
 
 ```csharp
-using Sdcb.SimdAnimeJaNai;
+using Simd.AnimeJaNaiSharp;
 
 using AnimeJaNaiUpscaler upscaler = AnimeJaNaiUpscaler.Load("models/2x_AnimeJaNai_HD_V3_Compact.onnx");
 
@@ -103,7 +103,7 @@ AnimeJaNaiOptions options = new()
 
 ```
 AnimeJaNaiSharp/
-├── src/Sdcb.SimdAnimeJaNai/          # 类库（对外 API）
+├── src/Simd.AnimeJaNaiSharp/          # 类库（对外 API）
 │   ├── AnimeJaNaiUpscaler.cs         # Load / Upscale / UpscaleNchw / 分块融合
 │   ├── AnimeJaNaiEngine.cs           # SimdOnnx CpuModel/CpuSession 封装与校验
 │   ├── AnimeJaNaiOptions.cs          # 线程 / 分块 / 内存预算

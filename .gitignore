@@ -13,3 +13,6 @@ models/*.zip
 
 # NuGet pack output
 build/nupkgs/
+
+# macOS metadata junk
+.!*

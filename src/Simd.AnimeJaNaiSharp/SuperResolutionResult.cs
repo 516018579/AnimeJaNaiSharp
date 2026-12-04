@@ -1,4 +1,4 @@
-namespace Sdcb.SimdAnimeJaNai;
+namespace Simd.AnimeJaNaiSharp;
 
 /// <summary>
 /// The upscaled image returned by <see cref="AnimeJaNaiUpscaler.Upscale"/>. Pixels are tightly packed
